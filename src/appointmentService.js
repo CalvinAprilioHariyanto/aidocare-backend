@@ -1,6 +1,4 @@
-const { PrismaPg } = require("@prisma/adapter-pg");
-
-let prismaClientPromise;
+const { getPrismaClient } = require("./lib/prisma");
 
 class AppointmentError extends Error {
   constructor(status, code, message) {
@@ -8,21 +6,6 @@ class AppointmentError extends Error {
     this.status = status;
     this.code = code;
   }
-}
-
-async function getPrismaClient() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is not configured");
-  }
-
-  if (!prismaClientPromise) {
-    prismaClientPromise = import("../generated/prisma/client.ts").then(({ PrismaClient }) => {
-      const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-      return new PrismaClient({ adapter });
-    });
-  }
-
-  return prismaClientPromise;
 }
 
 function parseAppointmentDate(dateInput) {

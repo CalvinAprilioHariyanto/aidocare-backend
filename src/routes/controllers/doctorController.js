@@ -1,4 +1,5 @@
 const doctorService = require("../../doctorService");
+const { sanitizeErrorMessage } = require("../../lib/redact");
 
 function sendError(response, error) {
   if (error.status && error.code) {
@@ -7,7 +8,7 @@ function sendError(response, error) {
     });
   }
 
-  console.error("[doctorController] error:", error);
+  console.error(`[doctorController] error${error && error.code ? ` [${error.code}]` : ""}: ${sanitizeErrorMessage(error)}`);
   return response.status(500).json({
     error: { code: "INTERNAL_SERVER_ERROR", message: "An unexpected error occurred." },
   });
