@@ -1,32 +1,15 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { PrismaPg } = require("@prisma/adapter-pg");
+const { getPrismaClient } = require("./lib/prisma");
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordHashCost = 12;
-let prismaClientPromise;
-
 class AuthError extends Error {
   constructor(status, code, message) {
     super(message);
     this.status = status;
     this.code = code;
   }
-}
-
-async function getPrismaClient() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is not configured");
-  }
-
-  if (!prismaClientPromise) {
-    prismaClientPromise = import("../generated/prisma/client.ts").then(({ PrismaClient }) => {
-      const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
-      return new PrismaClient({ adapter });
-    });
-  }
-
-  return prismaClientPromise;
 }
 
 function requiredString(value, field, maxLength) {
@@ -204,4 +187,4 @@ async function getUserProfile(userId) {
   };
 }
 
-module.exports = { AuthError, login, registerPatient, getUserProfile, getPrismaClient };
+module.exports = { AuthError, login, registerPatient, getUserProfile };

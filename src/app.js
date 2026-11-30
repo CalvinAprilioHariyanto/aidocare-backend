@@ -8,6 +8,7 @@ const patientRoutes = require("./routes/patientRoutes");
 const patientsRoutes = require("./routes/patientsRoutes");
 const appointmentRoutes = require("./routes/appointmentRoutes");
 const cors = require("cors");
+const { sanitizeErrorMessage } = require("./lib/redact");
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -89,6 +90,12 @@ app.use((error, request, response, next) => {
 			error: { code: "PAYLOAD_TOO_LARGE", message: "Request body is too large." },
 		});
 	}
+
+	// Log unexpected errors (redacted) so 500s are visible in the server logs.
+	const errorCode = error && error.code ? ` [${error.code}]` : "";
+	console.error(
+		`Unhandled error on ${request.method} ${request.originalUrl}${errorCode}: ${sanitizeErrorMessage(error)}`
+	);
 
 	return response.status(500).json({
 		error: { code: "INTERNAL_SERVER_ERROR", message: "An unexpected error occurred." },
