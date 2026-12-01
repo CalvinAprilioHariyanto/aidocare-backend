@@ -383,8 +383,28 @@ async function getPatientDetails(userId, role, patientId) {
   };
 }
 
+/**
+ * A patient reading their own records (and the prescriptions inside them).
+ * Archived records are hidden from patients.
+ */
+async function listOwnRecords(userId) {
+  const prisma = await getPrismaClient();
+  const patient = await prisma.patient.findUnique({ where: { userId } });
+  if (!patient) return [];
+  const records = await prisma.medicalRecord.findMany({
+    where: { patientId: patient.id },
+    include: {
+      doctor: { include: { user: { include: { patient: true } }, specialties: true } },
+      patient: true,
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  return records.map(formatRecordPayload).filter((r) => r.status !== "ARCHIVED");
+}
+
 module.exports = {
   MedicalRecordError,
+  listOwnRecords,
   listPatientRecords,
   getMedicalRecordById,
   createMedicalRecord,

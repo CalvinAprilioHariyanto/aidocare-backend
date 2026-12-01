@@ -1,4 +1,5 @@
 const patientService = require("../../patientService");
+const medicalRecordService = require("../../medicalRecordService");
 const { sanitizeErrorMessage } = require("../../lib/redact");
 
 function sendError(response, error) {
@@ -35,7 +36,17 @@ async function updateProfile(request, response) {
   }
 }
 
+async function getOwnRecords(request, response) {
+  try {
+    const records = await medicalRecordService.listOwnRecords(request.user.id);
+    return response.status(200).json({ records });
+  } catch (error) {
+    return sendError(response, error);
+  }
+}
+
 module.exports = {
+  getOwnRecords,
   getProfile,
   updateProfile,
 };

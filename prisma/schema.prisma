@@ -122,6 +122,11 @@ model Appointment {
   queueNumber     Int?
   queueStatus     QueueStatus       @default(WAITING)
   cancelledAt     DateTime?         @db.Timestamptz(6)
+  /// What the patient wrote before the visit: { description, answers: [{ question, answer }] }
+  intakeRaw       Json?
+  /// AI-prepared pre-visit brief for the doctor (structured, English). Never a diagnosis.
+  intakeBrief     Json?
+  intakeAt        DateTime?         @db.Timestamptz(6)
   notifications   Notification[]
   createdAt       DateTime          @default(now()) @db.Timestamptz(6)
   updatedAt       DateTime          @updatedAt @db.Timestamptz(6)
