@@ -7,6 +7,7 @@ const doctorsRoutes = require("./routes/doctorsRoutes");
 const patientRoutes = require("./routes/patientRoutes");
 const patientsRoutes = require("./routes/patientsRoutes");
 const appointmentRoutes = require("./routes/appointmentRoutes");
+const intakeRoutes = require("./routes/intakeRoutes");
 const cors = require("cors");
 const { sanitizeErrorMessage } = require("./lib/redact");
 
@@ -66,7 +67,9 @@ app.use("/api/doctor", doctorRoutes);
 app.use("/api/doctors", doctorsRoutes);
 app.use("/api/patient", patientRoutes);
 app.use("/api/patients", patientsRoutes);
+app.use("/api/appointments/:id/intake", intakeRoutes.appointmentIntakeRouter);
 app.use("/api/appointments", appointmentRoutes);
+app.use("/api/ai", intakeRoutes.router);
 
 app.use((request, response) => {
 	response.status(404).json({

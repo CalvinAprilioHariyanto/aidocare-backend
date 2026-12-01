@@ -77,6 +77,9 @@ function formatAppointmentPayload(apt) {
     queueStatus: apt.queueStatus,
     cancelledAt: apt.cancelledAt,
     createdAt: apt.createdAt,
+    // Pre-visit brief prepared from the patient's own words (null until the patient adds one).
+    intakeBrief: apt.intakeBrief || null,
+    intakeAt: apt.intakeAt || null,
     doctor: {
       id: apt.doctorId,
       firstName: docFirst,
@@ -90,6 +93,7 @@ function formatAppointmentPayload(apt) {
       firstName: apt.patient?.firstName || "Patient",
       lastName: apt.patient?.lastName || "",
       phone: apt.patient?.phone || "",
+      allergies: apt.patient?.allergies || [],
     },
   };
 }

@@ -63,4 +63,18 @@ router.get("/profile", authenticate, requireRole("PATIENT"), patientController.g
  */
 router.put("/profile", authenticate, requireRole("PATIENT"), patientController.updateProfile);
 
+/**
+ * @openapi
+ * /api/patient/records:
+ *   get:
+ *     tags: [Patient]
+ *     summary: The signed-in patient's own medical records, including prescriptions
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: "{ records: MedicalRecord[] }"
+ */
+router.get("/records", authenticate, requireRole("PATIENT"), patientController.getOwnRecords);
+
 module.exports = router;
